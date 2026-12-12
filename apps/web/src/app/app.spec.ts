@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Task } from '@sandbox/shared';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { App } from './app';
 import { TasksApi } from './tasks.api';
 
@@ -53,6 +53,26 @@ describe('App', () => {
     expect(api.create).toHaveBeenCalled();
     expect(api.list).toHaveBeenLastCalledWith('high');
     expect(select.value).toBe('high');
+  });
+
+  it('ignoruje nieaktualną odpowiedź przy odwróconej kolejności', async () => {
+    const low = new Subject<Task[]>();
+    const high = new Subject<Task[]>();
+    api.list
+      .mockReturnValueOnce(of([]))
+      .mockReturnValueOnce(low)
+      .mockReturnValueOnce(high);
+    const el = await render();
+    const select = el.querySelector<HTMLSelectElement>('select[name=filter]')!;
+    select.value = 'low';
+    select.dispatchEvent(new Event('change'));
+    select.value = 'high';
+    select.dispatchEvent(new Event('change'));
+    high.next([task]);
+    low.next([{ ...task, id: 2, title: 'Niskie', priority: 'low' }]);
+    await TestBed.tick();
+    expect(el.textContent).toContain('Pierwsze');
+    expect(el.textContent).not.toContain('Niskie');
   });
 
   it('nie wysyła zadania bez tytułu', async () => {

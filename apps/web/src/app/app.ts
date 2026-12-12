@@ -8,7 +8,7 @@ import {
   isPriority,
   validateNewTask,
 } from '@sandbox/shared';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { TasksApi } from './tasks.api';
 
 @Component({
@@ -19,6 +19,7 @@ import { TasksApi } from './tasks.api';
 })
 export class App implements OnInit {
   private readonly api = inject(TasksApi);
+  private listRequest?: Subscription;
 
   protected readonly priorities = PRIORITIES;
   protected readonly labels: Record<Priority, string> = {
@@ -69,7 +70,8 @@ export class App implements OnInit {
   }
 
   private reload(): void {
-    this.api.list(this.filter() || undefined).subscribe({
+    this.listRequest?.unsubscribe();
+    this.listRequest = this.api.list(this.filter() || undefined).subscribe({
       next: (tasks) => this.tasks.set(tasks),
       error: () => this.errors.set(['Nie udało się pobrać zadań']),
     });
