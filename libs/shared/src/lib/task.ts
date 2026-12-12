@@ -43,3 +43,8 @@ export function sortTasks(tasks: readonly Task[]): Task[] {
       a.id - b.id,
   );
 }
+
+/** Liczba niezakończonych zadań. */
+export function countOpenTasks(tasks: readonly Task[]): number {
+  return tasks.filter((t) => !t.done).length;
+}

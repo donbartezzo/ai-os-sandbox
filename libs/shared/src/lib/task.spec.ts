@@ -1,4 +1,4 @@
-import { sortTasks, Task, validateNewTask } from './task';
+import { countOpenTasks, sortTasks, Task, validateNewTask } from './task';
 
 const task = (id: number, over: Partial<Task> = {}): Task => ({
   id,
@@ -30,5 +30,16 @@ describe('sortTasks', () => {
     ];
     expect(sortTasks(input).map((t) => t.id)).toEqual([3, 2, 1]);
     expect(input[0].id).toBe(1);
+  });
+});
+
+describe('countOpenTasks', () => {
+  it('liczy tylko niezakończone zadania', () => {
+    expect(countOpenTasks([task(1), task(2, { done: true }), task(3)])).toBe(2);
+  });
+
+  it('zwraca 0 dla pustej listy i samych zakończonych', () => {
+    expect(countOpenTasks([])).toBe(0);
+    expect(countOpenTasks([task(1, { done: true })])).toBe(0);
   });
 });

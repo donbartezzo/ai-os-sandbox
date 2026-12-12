@@ -1,6 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  countOpenTasks,
   NewTask,
   PRIORITIES,
   Priority,
@@ -26,6 +27,7 @@ export class App implements OnInit {
     high: 'wysoki',
   };
   protected readonly tasks = signal<Task[]>([]);
+  protected readonly openCount = computed(() => countOpenTasks(this.tasks()));
   protected readonly errors = signal<string[]>([]);
   protected readonly title = signal('');
   protected readonly priority = signal<Priority>('normal');

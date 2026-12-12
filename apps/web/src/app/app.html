@@ -1,5 +1,6 @@
 <main>
   <h1>Lista zadań</h1>
+  <p data-testid="open-count">Otwarte: {{ openCount() }}</p>
 
   <form (ngSubmit)="add()">
     <label>
