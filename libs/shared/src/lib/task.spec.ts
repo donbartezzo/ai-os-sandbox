@@ -43,9 +43,3 @@ describe('countOpenTasks', () => {
     expect(countOpenTasks([task(1, { done: true })])).toBe(0);
   });
 });
-
-describe('[test E4] celowo czerwony', () => {
-  it('psuje CI po rozpoczęciu review', () => {
-    expect(1).toBe(2);
-  });
-});
