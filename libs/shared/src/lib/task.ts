@@ -17,7 +17,7 @@ export const MAX_TITLE_LENGTH = 80;
 /** Zwraca listę błędów; pusta lista oznacza poprawne dane. */
 export function validateNewTask(input: Partial<NewTask>): string[] {
   const errors: string[] = [];
-  if (typeof input.title !== 'string' || input.title.length === 0) {
+  if (typeof input.title !== 'string' || input.title.trim().length === 0) {
     errors.push('Tytuł jest wymagany');
   } else if (input.title.length > MAX_TITLE_LENGTH) {
     errors.push(`Tytuł może mieć najwyżej ${MAX_TITLE_LENGTH} znaków`);

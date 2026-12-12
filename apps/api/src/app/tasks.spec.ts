@@ -31,6 +31,13 @@ describe('API zadań', () => {
     await request(app.getHttpServer()).patch('/tasks/99/toggle').expect(404);
   });
 
+  it('odrzuca tytuł z samych spacji', async () => {
+    await request(app.getHttpServer())
+      .post('/tasks')
+      .send({ title: '   ', priority: 'normal', dueDate: null })
+      .expect(400);
+  });
+
   it('przełącza stan zadania', async () => {
     const res = await request(app.getHttpServer()).patch('/tasks/1/toggle');
     expect(res.body.done).toBe(true);

@@ -16,6 +16,12 @@ describe('validateNewTask', () => {
     ).toEqual([]);
   });
 
+  it('odrzuca tytuł składający się z samych białych znaków', () => {
+    expect(
+      validateNewTask({ title: '   \t ', priority: 'low', dueDate: null }),
+    ).toEqual(['Tytuł jest wymagany']);
+  });
+
   it('zgłasza wszystkie błędy', () => {
     expect(validateNewTask({ title: '', dueDate: 'jutro' })).toHaveLength(3);
   });
