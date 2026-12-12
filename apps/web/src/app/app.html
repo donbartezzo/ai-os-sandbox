@@ -38,7 +38,12 @@
     @for (task of tasks(); track task.id) {
     <li [class.done]="task.done" [class.archived]="task.archived">
       <label>
-        <input type="checkbox" [checked]="task.done" (change)="toggle(task)" />
+        <input
+          type="checkbox"
+          [checked]="task.done"
+          [disabled]="!canToggle(task)"
+          (change)="toggle(task)"
+        />
         {{ task.title }}
       </label>
       <small>

@@ -55,4 +55,14 @@ describe('API zadań', () => {
     await request(http).patch('/tasks/1/unarchive').expect(200);
     expect((await request(http).get('/tasks')).body).toHaveLength(1);
   });
+
+  it('odrzuca zmianę statusu zarchiwizowanego zadania', async () => {
+    const http = app.getHttpServer();
+    await request(http).patch('/tasks/1/toggle');
+    await request(http).patch('/tasks/1/archive');
+    await request(http).patch('/tasks/1/toggle').expect(400);
+    await request(http).patch('/tasks/1/unarchive').expect(200);
+    const res = await request(http).patch('/tasks/1/toggle').expect(200);
+    expect(res.body.done).toBe(false);
+  });
 });

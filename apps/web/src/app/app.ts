@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   canArchive,
+  canToggle,
   NewTask,
   PRIORITIES,
   Priority,
@@ -33,6 +34,7 @@ export class App implements OnInit {
   protected readonly dueDate = signal('');
   protected readonly showArchived = signal(false);
   protected readonly canArchive = canArchive;
+  protected readonly canToggle = canToggle;
 
   ngOnInit(): void {
     this.reload();

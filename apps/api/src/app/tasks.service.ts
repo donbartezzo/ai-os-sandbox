@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import {
   canArchive,
+  canToggle,
   NewTask,
   sortTasks,
   Task,
@@ -45,6 +46,11 @@ export class TasksService {
 
   toggle(id: number): Task {
     const task = this.find(id);
+    if (!canToggle(task)) {
+      throw new BadRequestException(
+        'Zarchiwizowane zadanie trzeba najpierw przywrócić',
+      );
+    }
     task.done = !task.done;
     return task;
   }

@@ -51,6 +51,11 @@ export function canArchive(task: Pick<Task, 'done' | 'archived'>): boolean {
   return task.done && !task.archived;
 }
 
+/** Status zadania zarchiwizowanego zmienia się dopiero po jego przywróceniu. */
+export function canToggle(task: Pick<Task, 'archived'>): boolean {
+  return !task.archived;
+}
+
 /** Bez archiwum, chyba że `includeArchived` jest prawdziwe. */
 export function visibleTasks(
   tasks: readonly Task[],

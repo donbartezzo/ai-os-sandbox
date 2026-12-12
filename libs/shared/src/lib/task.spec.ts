@@ -1,5 +1,6 @@
 import {
   canArchive,
+  canToggle,
   sortTasks,
   Task,
   validateNewTask,
@@ -53,5 +54,12 @@ describe('visibleTasks', () => {
     const input = [task(1), task(2, { done: true, archived: true })];
     expect(visibleTasks(input, false).map((t) => t.id)).toEqual([1]);
     expect(visibleTasks(input, true).map((t) => t.id)).toEqual([1, 2]);
+  });
+});
+
+describe('canToggle', () => {
+  it('blokuje zmianę statusu zarchiwizowanego zadania', () => {
+    expect(canToggle(task(1, { done: true }))).toBe(true);
+    expect(canToggle(task(2, { done: true, archived: true }))).toBe(false);
   });
 });
