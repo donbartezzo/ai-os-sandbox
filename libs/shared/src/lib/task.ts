@@ -34,6 +34,27 @@ export function validateNewTask(input: Partial<NewTask>): string[] {
   return errors;
 }
 
+export const MAX_IMPORT_ITEMS = 100;
+
+export interface ImportError {
+  /** Numer pozycji w tablicy, liczony od 1. */
+  index: number;
+  errors: string[];
+}
+
+export interface ImportResult {
+  imported: Task[];
+  rejected: ImportError[];
+}
+
+/** Sprawdza pojedynczą pozycję importu (także gdy nie jest obiektem). */
+export function validateImportItem(item: unknown): string[] {
+  if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+    return ['Pozycja musi być obiektem'];
+  }
+  return validateNewTask(item as Partial<NewTask>);
+}
+
 /** Otwarte przed zakończonymi, potem według terminu. */
 export function sortTasks(tasks: readonly Task[]): Task[] {
   return [...tasks].sort(

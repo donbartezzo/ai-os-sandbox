@@ -1,5 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { NewTask, sortTasks, Task } from '@sandbox/shared';
+import {
+  ImportResult,
+  NewTask,
+  sortTasks,
+  Task,
+  validateImportItem,
+} from '@sandbox/shared';
 
 /** Dane tylko w pamięci: restart API przywraca stan początkowy. */
 @Injectable()
@@ -29,6 +35,20 @@ export class TasksService {
     };
     this.tasks.push(task);
     return task;
+  }
+
+  import(items: unknown[]): ImportResult {
+    const result: ImportResult = { imported: [], rejected: [] };
+    items.forEach((item, i) => {
+      const errors = validateImportItem(item);
+      if (errors.length) {
+        result.rejected.push({ index: i + 1, errors });
+        return;
+      }
+      const { title, priority, dueDate } = item as NewTask;
+      result.imported.push(this.create({ title, priority, dueDate }));
+    });
+    return result;
   }
 
   toggle(id: number): Task {

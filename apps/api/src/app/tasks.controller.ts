@@ -8,8 +8,8 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import type { NewTask, Task } from '@sandbox/shared';
-import { validateNewTask } from '@sandbox/shared';
+import type { ImportResult, NewTask, Task } from '@sandbox/shared';
+import { MAX_IMPORT_ITEMS, validateNewTask } from '@sandbox/shared';
 import { TasksService } from './tasks.service';
 
 @Controller('tasks')
@@ -26,6 +26,19 @@ export class TasksController {
     const errors = validateNewTask(body ?? {});
     if (errors.length) throw new BadRequestException(errors);
     return this.tasks.create(body);
+  }
+
+  @Post('import')
+  import(@Body() body: unknown): ImportResult {
+    if (!Array.isArray(body)) {
+      throw new BadRequestException('Oczekiwano tablicy zadań');
+    }
+    if (body.length > MAX_IMPORT_ITEMS) {
+      throw new BadRequestException(
+        `Najwyżej ${MAX_IMPORT_ITEMS} pozycji w jednym żądaniu`,
+      );
+    }
+    return this.tasks.import(body);
   }
 
   @Patch(':id/toggle')
