@@ -17,6 +17,6 @@ Każdy plik to treść zadania do przekazania agentowi bez zmian. Poziomy: **N**
 
 ## Wielokrotne użycie
 
-1. Punktem wyjścia każdego testu jest tag `baseline-v1`. Kolejne wersje bazowe dostają nowy numer, a istniejących tagów nie przesuwamy.
+1. Punktem wyjścia każdego testu jest najnowszy tag `baseline-*`. Kolejne wersje bazowe dostają nowy numer, a istniejących tagów nie przesuwamy.
 2. PR z testów nie są scalane. Po ocenie zamyka się je, a gałąź usuwa.
 3. Wyniki porównuje się tylko w ramach tej samej wersji bazowej.

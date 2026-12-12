@@ -16,6 +16,8 @@ pnpm check    # format, lint, testy, build, typecheck
 pnpm e2e      # wymaga: pnpm exec playwright install chromium
 ```
 
+Porty zmienisz przez `API_PORT` i `WEB_PORT`, na przykład `API_PORT=3001 WEB_PORT=4201 pnpm e2e`. Dzięki temu na jednej maszynie może działać kilka kopii naraz.
+
 Przykładowe zadania dla agentów są w [`tasks/`](tasks/README.md).
 
 Aplikacja ma celowo pozostawione niedoskonałości, które są przedmiotem tych zadań. Zewnętrzne zgłoszenia i pull requesty nie są przyjmowane.
