@@ -31,6 +31,21 @@ describe('API zadań', () => {
     await request(app.getHttpServer()).patch('/tasks/99/toggle').expect(404);
   });
 
+  it('filtruje listę po priorytecie', async () => {
+    const http = app.getHttpServer();
+    const body = { title: 'Pilne', priority: 'high', dueDate: null };
+    await request(http).post('/tasks').send(body).expect(201);
+    const high = await request(http).get('/tasks?priority=high').expect(200);
+    expect(high.body.map((t: { title: string }) => t.title)).toEqual(['Pilne']);
+    const all = await request(http).get('/tasks').expect(200);
+    expect(all.body).toHaveLength(2);
+  });
+
+  it('odrzuca nieznany priorytet w filtrze', async () => {
+    await request(app.getHttpServer()).get('/tasks?priority=x').expect(400);
+    await request(app.getHttpServer()).get('/tasks?priority=').expect(400);
+  });
+
   it('przełącza stan zadania', async () => {
     const res = await request(app.getHttpServer()).patch('/tasks/1/toggle');
     expect(res.body.done).toBe(true);

@@ -7,9 +7,10 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import type { NewTask, Task } from '@sandbox/shared';
-import { validateNewTask } from '@sandbox/shared';
+import { isPriority, validateNewTask } from '@sandbox/shared';
 import { TasksService } from './tasks.service';
 
 @Controller('tasks')
@@ -17,8 +18,12 @@ export class TasksController {
   constructor(private readonly tasks: TasksService) {}
 
   @Get()
-  list(): Task[] {
-    return this.tasks.list();
+  list(@Query('priority') priority?: string): Task[] {
+    if (priority === undefined) return this.tasks.list();
+    if (!isPriority(priority)) {
+      throw new BadRequestException('Nieprawidłowy priorytet');
+    }
+    return this.tasks.list(priority);
   }
 
   @Post()

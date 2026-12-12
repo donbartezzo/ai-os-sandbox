@@ -1,14 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { NewTask, Task } from '@sandbox/shared';
+import type { NewTask, Priority, Task } from '@sandbox/shared';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TasksApi {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<Task[]> {
-    return this.http.get<Task[]>('/api/tasks');
+  list(priority?: Priority): Observable<Task[]> {
+    const params: Record<string, string> = priority ? { priority } : {};
+    return this.http.get<Task[]>('/api/tasks', { params });
   }
 
   create(task: NewTask): Observable<Task> {

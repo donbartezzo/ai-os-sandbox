@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { NewTask, sortTasks, Task } from '@sandbox/shared';
+import { NewTask, Priority, sortTasks, Task } from '@sandbox/shared';
 
 /** Dane tylko w pamięci: restart API przywraca stan początkowy. */
 @Injectable()
@@ -15,8 +15,10 @@ export class TasksService {
   ];
   private nextId = 2;
 
-  list(): Task[] {
-    return sortTasks(this.tasks);
+  list(priority?: Priority): Task[] {
+    return sortTasks(
+      priority ? this.tasks.filter((t) => t.priority === priority) : this.tasks,
+    );
   }
 
   create({ title, priority, dueDate }: NewTask): Task {

@@ -18,6 +18,8 @@ describe('App', () => {
     toggle: jest.fn(() => of(task)),
   };
 
+  beforeEach(() => jest.clearAllMocks());
+
   async function render(): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [App],
@@ -33,6 +35,24 @@ describe('App', () => {
     const el = await render();
     expect(el.querySelector('li')?.textContent).toContain('Pierwsze');
     expect(el.querySelector('li')?.textContent).toContain('wysoki');
+  });
+
+  it('filtruje po priorytecie i zachowuje filtr po dodaniu', async () => {
+    const el = await render();
+    const select = el.querySelector<HTMLSelectElement>('select[name=filter]')!;
+    select.value = 'high';
+    select.dispatchEvent(new Event('change'));
+    await TestBed.tick();
+    expect(api.list).toHaveBeenLastCalledWith('high');
+    const input = el.querySelector<HTMLInputElement>('input[name=title]')!;
+    input.value = 'Nowe';
+    input.dispatchEvent(new Event('input'));
+    await TestBed.tick();
+    el.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await TestBed.tick();
+    expect(api.create).toHaveBeenCalled();
+    expect(api.list).toHaveBeenLastCalledWith('high');
+    expect(select.value).toBe('high');
   });
 
   it('nie wysyła zadania bez tytułu', async () => {

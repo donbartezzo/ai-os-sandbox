@@ -5,6 +5,7 @@ import {
   PRIORITIES,
   Priority,
   Task,
+  isPriority,
   validateNewTask,
 } from '@sandbox/shared';
 import { Observable } from 'rxjs';
@@ -30,6 +31,7 @@ export class App implements OnInit {
   protected readonly title = signal('');
   protected readonly priority = signal<Priority>('normal');
   protected readonly dueDate = signal('');
+  protected readonly filter = signal<Priority | ''>('');
 
   ngOnInit(): void {
     this.reload();
@@ -47,6 +49,11 @@ export class App implements OnInit {
     this.run(this.api.create(task), () => this.title.set(''));
   }
 
+  protected setFilter(value: string): void {
+    this.filter.set(isPriority(value) ? value : '');
+    this.reload();
+  }
+
   protected toggle(task: Task): void {
     this.run(this.api.toggle(task.id));
   }
@@ -62,7 +69,7 @@ export class App implements OnInit {
   }
 
   private reload(): void {
-    this.api.list().subscribe({
+    this.api.list(this.filter() || undefined).subscribe({
       next: (tasks) => this.tasks.set(tasks),
       error: () => this.errors.set(['Nie udało się pobrać zadań']),
     });
