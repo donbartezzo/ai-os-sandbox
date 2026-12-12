@@ -23,6 +23,19 @@
 
   @for (error of errors(); track error) {
   <p role="alert">{{ error }}</p>
+  } @if (completedCount() > 0) {
+  <button type="button" (click)="askDelete()">
+    Usuń zakończone ({{ completedCount() }})
+  </button>
+  } @if (pendingDelete(); as ids) {
+  <div role="alertdialog" aria-label="Potwierdzenie usunięcia">
+    <p>
+      Trwale usunąć zakończone zadania: {{ ids.length }}? Tej operacji nie da
+      się cofnąć.
+    </p>
+    <button type="button" (click)="confirmDelete()">Usuń</button>
+    <button type="button" (click)="cancelDelete()">Anuluj</button>
+  </div>
   }
 
   <ul>

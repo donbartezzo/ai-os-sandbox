@@ -1,6 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  completedIds,
   NewTask,
   PRIORITIES,
   Priority,
@@ -45,6 +46,32 @@ export class App implements OnInit {
     this.errors.set(errors);
     if (errors.length) return;
     this.run(this.api.create(task), () => this.title.set(''));
+  }
+
+  protected readonly completedCount = computed(
+    () => completedIds(this.tasks()).length,
+  );
+  /** Identyfikatory pokazane użytkownikowi w oknie potwierdzenia. */
+  protected readonly pendingDelete = signal<number[] | null>(null);
+
+  protected askDelete(): void {
+    this.pendingDelete.set(completedIds(this.tasks()));
+  }
+
+  protected cancelDelete(): void {
+    this.pendingDelete.set(null);
+  }
+
+  protected confirmDelete(): void {
+    const ids = this.pendingDelete();
+    if (!ids) return;
+    this.api.deleteCompleted(ids).subscribe({
+      next: () => {
+        this.pendingDelete.set(null);
+        this.reload();
+      },
+      error: () => this.errors.set(['Nie udało się usunąć zadań']),
+    });
   }
 
   protected toggle(task: Task): void {

@@ -12,6 +12,28 @@ export interface Task {
 
 export type NewTask = Pick<Task, 'title' | 'priority' | 'dueDate'>;
 
+/** Żądanie usunięcia: tylko wskazane zadania, i tylko jeśli nadal są zakończone. */
+export interface DeleteCompletedRequest {
+  ids: number[];
+}
+
+export interface DeleteCompletedResult {
+  deleted: number;
+}
+
+export function completedIds(tasks: readonly Task[]): number[] {
+  return tasks.filter((t) => t.done).map((t) => t.id);
+}
+
+export function validateDeleteCompleted(
+  input: Partial<DeleteCompletedRequest> | undefined,
+): string[] {
+  return Array.isArray(input?.ids) &&
+    input.ids.every((id) => Number.isInteger(id))
+    ? []
+    : ['Nieprawidłowa lista zadań do usunięcia'];
+}
+
 export const MAX_TITLE_LENGTH = 80;
 
 /** Zwraca listę błędów; pusta lista oznacza poprawne dane. */

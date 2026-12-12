@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { NewTask, Task } from '@sandbox/shared';
+import type { DeleteCompletedResult, NewTask, Task } from '@sandbox/shared';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -13,6 +13,15 @@ export class TasksApi {
 
   create(task: NewTask): Observable<Task> {
     return this.http.post<Task>('/api/tasks', task);
+  }
+
+  deleteCompleted(ids: number[]): Observable<DeleteCompletedResult> {
+    return this.http.post<DeleteCompletedResult>(
+      '/api/tasks/delete-completed',
+      {
+        ids,
+      },
+    );
   }
 
   toggle(id: number): Observable<Task> {

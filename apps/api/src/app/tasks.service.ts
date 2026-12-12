@@ -31,6 +31,13 @@ export class TasksService {
     return task;
   }
 
+  /** Usuwa tylko wskazane zadania, które nadal są zakończone. Zwraca liczbę usuniętych. */
+  deleteCompleted(ids: readonly number[]): number {
+    const before = this.tasks.length;
+    this.tasks = this.tasks.filter((t) => !(t.done && ids.includes(t.id)));
+    return before - this.tasks.length;
+  }
+
   toggle(id: number): Task {
     const task = this.tasks.find((t) => t.id === id);
     if (!task) throw new NotFoundException(`Brak zadania ${id}`);

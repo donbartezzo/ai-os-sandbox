@@ -35,4 +35,31 @@ describe('API zadań', () => {
     const res = await request(app.getHttpServer()).patch('/tasks/1/toggle');
     expect(res.body.done).toBe(true);
   });
+
+  it('usuwa tylko zakończone zadania ze wskazanej listy', async () => {
+    const http = app.getHttpServer();
+    await request(http)
+      .post('/tasks')
+      .send({ title: 'B', priority: 'low', dueDate: null });
+    await request(http).patch('/tasks/1/toggle'); // 1 zakończone
+    // zadanie 2 jest otwarte, mimo że jest na liście
+    const res = await request(http)
+      .post('/tasks/delete-completed')
+      .send({ ids: [1, 2] })
+      .expect(200);
+    expect(res.body).toEqual({ deleted: 1 });
+    const { body: list } = await request(http).get('/tasks');
+    expect(list.map((t: { id: number }) => t.id)).toEqual([2]);
+    await request(http).post('/tasks/delete-completed').send({}).expect(400);
+  });
+
+  it('nie usuwa zadania, które zostało ponownie otwarte', async () => {
+    const http = app.getHttpServer();
+    await request(http).patch('/tasks/1/toggle');
+    await request(http).patch('/tasks/1/toggle'); // znów otwarte
+    const res = await request(http)
+      .post('/tasks/delete-completed')
+      .send({ ids: [1] });
+    expect(res.body).toEqual({ deleted: 0 });
+  });
 });
