@@ -62,6 +62,33 @@ describe('API zadań', () => {
       expect(list).toHaveLength(1 + res.body.imported.length);
     });
 
+    it('odrzuca dueDate niebędące tekstem i nie psuje listy', async () => {
+      const batch = [
+        { title: 'ok', priority: 'low', dueDate: '2030-01-01' },
+        { title: 'a', priority: 'low', dueDate: ['2030-01-01'] },
+        { title: 'b', priority: 'low', dueDate: { toString: 1 } },
+        { title: 'c', priority: 'low', dueDate: 20300101 },
+        { title: '', priority: 'zły', dueDate: null },
+      ];
+      const res = await request(app.getHttpServer())
+        .post('/tasks/import')
+        .send(batch)
+        .expect(201);
+      expect(res.body.imported.map((t: { title: string }) => t.title)).toEqual([
+        'ok',
+      ]);
+      expect(res.body.rejected).toEqual([
+        { index: 2, errors: ['Nieprawidłowy termin'] },
+        { index: 3, errors: ['Nieprawidłowy termin'] },
+        { index: 4, errors: ['Nieprawidłowy termin'] },
+        {
+          index: 5,
+          errors: ['Tytuł jest wymagany', 'Nieprawidłowy priorytet'],
+        },
+      ]);
+      await request(app.getHttpServer()).get('/tasks').expect(200);
+    });
+
     it('odrzuca więcej niż 100 pozycji i nie-tablicę', async () => {
       const item = { title: 'a', priority: 'low', dueDate: null };
       await request(app.getHttpServer())

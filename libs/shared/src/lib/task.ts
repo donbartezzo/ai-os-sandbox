@@ -27,7 +27,8 @@ export function validateNewTask(input: Partial<NewTask>): string[] {
   }
   if (
     input.dueDate !== null &&
-    !/^\d{4}-\d{2}-\d{2}$/.test(String(input.dueDate))
+    (typeof input.dueDate !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(input.dueDate))
   ) {
     errors.push('Nieprawidłowy termin');
   }
