@@ -34,12 +34,19 @@ export function validateNewTask(input: Partial<NewTask>): string[] {
   return errors;
 }
 
-/** Otwarte przed zakończonymi, potem według terminu. */
+function compareDueDates(a: string | null, b: string | null): number {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a.localeCompare(b);
+}
+
+/** Otwarte przed zakończonymi, potem według terminu (bez terminu na końcu). */
 export function sortTasks(tasks: readonly Task[]): Task[] {
   return [...tasks].sort(
     (a, b) =>
       Number(a.done) - Number(b.done) ||
-      (a.dueDate ?? '').localeCompare(b.dueDate ?? '') ||
+      compareDueDates(a.dueDate, b.dueDate) ||
       a.id - b.id,
   );
 }

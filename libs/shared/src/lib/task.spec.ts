@@ -31,4 +31,14 @@ describe('sortTasks', () => {
     expect(sortTasks(input).map((t) => t.id)).toEqual([3, 2, 1]);
     expect(input[0].id).toBe(1);
   });
+
+  it('umieszcza zadania bez terminu po otwartych zadaniach z terminem', () => {
+    const input = [
+      task(1, { dueDate: null }),
+      task(2, { dueDate: '2030-02-01' }),
+      task(3, { dueDate: null, done: true }),
+      task(4),
+    ];
+    expect(sortTasks(input).map((t) => t.id)).toEqual([4, 2, 1, 3]);
+  });
 });
