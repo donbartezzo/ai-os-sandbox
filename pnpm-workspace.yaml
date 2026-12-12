@@ -1,0 +1,10 @@
+# Skrypty instalacyjne zależności są wyłączone (ochrona łańcucha dostaw).
+ignoredBuiltDependencies:
+  - '@swc/core'
+  - core-js
+  - esbuild
+  - lmdb
+  - msgpackr-extract
+  - nx
+  - unrs-resolver
+  - '@parcel/watcher'

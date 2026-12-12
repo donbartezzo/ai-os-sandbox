@@ -1,0 +1,43 @@
+<main>
+  <h1>Lista zadań</h1>
+
+  <form (ngSubmit)="add()">
+    <label>
+      Tytuł
+      <input name="title" [(ngModel)]="title" />
+    </label>
+    <label>
+      Priorytet
+      <select name="priority" [(ngModel)]="priority">
+        @for (p of priorities; track p) {
+        <option [value]="p">{{ labels[p] }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Termin
+      <input name="dueDate" type="date" [(ngModel)]="dueDate" />
+    </label>
+    <button type="submit">Dodaj</button>
+  </form>
+
+  @for (error of errors(); track error) {
+  <p role="alert">{{ error }}</p>
+  }
+
+  <ul>
+    @for (task of tasks(); track task.id) {
+    <li [class.done]="task.done">
+      <label>
+        <input type="checkbox" [checked]="task.done" (change)="toggle(task)" />
+        {{ task.title }}
+      </label>
+      <small>
+        {{ labels[task.priority] }}, {{ task.dueDate ?? 'bez terminu' }}
+      </small>
+    </li>
+    } @empty {
+    <li>Brak zadań</li>
+    }
+  </ul>
+</main>
