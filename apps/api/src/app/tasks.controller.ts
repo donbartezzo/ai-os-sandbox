@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import type { NewTask, Task } from '@sandbox/shared';
 import { validateNewTask } from '@sandbox/shared';
@@ -17,8 +18,8 @@ export class TasksController {
   constructor(private readonly tasks: TasksService) {}
 
   @Get()
-  list(): Task[] {
-    return this.tasks.list();
+  list(@Query('archived') archived?: string): Task[] {
+    return this.tasks.list(archived === 'true');
   }
 
   @Post()
@@ -31,5 +32,15 @@ export class TasksController {
   @Patch(':id/toggle')
   toggle(@Param('id', ParseIntPipe) id: number): Task {
     return this.tasks.toggle(id);
+  }
+
+  @Patch(':id/archive')
+  archive(@Param('id', ParseIntPipe) id: number): Task {
+    return this.tasks.archive(id);
+  }
+
+  @Patch(':id/unarchive')
+  unarchive(@Param('id', ParseIntPipe) id: number): Task {
+    return this.tasks.unarchive(id);
   }
 }

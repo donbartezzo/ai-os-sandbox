@@ -11,11 +11,14 @@ describe('App', () => {
     priority: 'high',
     dueDate: null,
     done: false,
+    archived: false,
   };
   const api = {
     list: jest.fn(() => of([task])),
     create: jest.fn(() => of(task)),
     toggle: jest.fn(() => of(task)),
+    archive: jest.fn(() => of(task)),
+    unarchive: jest.fn(() => of(task)),
   };
 
   async function render(): Promise<HTMLElement> {
@@ -41,5 +44,19 @@ describe('App', () => {
     await TestBed.tick();
     expect(el.querySelector('[role=alert]')?.textContent).toContain('wymagany');
     expect(api.create).not.toHaveBeenCalled();
+  });
+
+  it('pokazuje przycisk archiwizacji tylko dla zakończonych zadań', async () => {
+    api.list.mockReturnValueOnce(of([{ ...task, done: true }]));
+    const el = await render();
+    const button = el.querySelector<HTMLButtonElement>('li button');
+    expect(button?.textContent).toContain('Archiwizuj');
+    button?.click();
+    expect(api.archive).toHaveBeenCalledWith(1);
+  });
+
+  it('nie pokazuje archiwizacji dla otwartego zadania', async () => {
+    const el = await render();
+    expect(el.querySelector('li button')).toBeNull();
   });
 });

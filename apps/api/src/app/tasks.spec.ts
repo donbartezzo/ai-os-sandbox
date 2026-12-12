@@ -35,4 +35,24 @@ describe('API zadań', () => {
     const res = await request(app.getHttpServer()).patch('/tasks/1/toggle');
     expect(res.body.done).toBe(true);
   });
+
+  it('archiwizuje tylko zakończone zadanie i ukrywa je na liście', async () => {
+    const http = app.getHttpServer();
+    await request(http).patch('/tasks/1/archive').expect(400);
+    await request(http).patch('/tasks/1/toggle').expect(200);
+    const res = await request(http).patch('/tasks/1/archive').expect(200);
+    expect(res.body.archived).toBe(true);
+    expect((await request(http).get('/tasks')).body).toEqual([]);
+    const all = await request(http).get('/tasks?archived=true');
+    expect(all.body).toHaveLength(1);
+    await request(http).patch('/tasks/99/archive').expect(404);
+  });
+
+  it('przywraca zadanie z archiwum', async () => {
+    const http = app.getHttpServer();
+    await request(http).patch('/tasks/1/toggle');
+    await request(http).patch('/tasks/1/archive');
+    await request(http).patch('/tasks/1/unarchive').expect(200);
+    expect((await request(http).get('/tasks')).body).toHaveLength(1);
+  });
 });

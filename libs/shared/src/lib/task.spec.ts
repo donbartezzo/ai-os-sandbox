@@ -1,4 +1,10 @@
-import { sortTasks, Task, validateNewTask } from './task';
+import {
+  canArchive,
+  sortTasks,
+  Task,
+  validateNewTask,
+  visibleTasks,
+} from './task';
 
 const task = (id: number, over: Partial<Task> = {}): Task => ({
   id,
@@ -6,6 +12,7 @@ const task = (id: number, over: Partial<Task> = {}): Task => ({
   priority: 'normal',
   dueDate: '2030-01-01',
   done: false,
+  archived: false,
   ...over,
 });
 
@@ -30,5 +37,21 @@ describe('sortTasks', () => {
     ];
     expect(sortTasks(input).map((t) => t.id)).toEqual([3, 2, 1]);
     expect(input[0].id).toBe(1);
+  });
+});
+
+describe('canArchive', () => {
+  it('pozwala archiwizować tylko zakończone, niezarchiwizowane zadania', () => {
+    expect(canArchive(task(1, { done: true }))).toBe(true);
+    expect(canArchive(task(2))).toBe(false);
+    expect(canArchive(task(3, { done: true, archived: true }))).toBe(false);
+  });
+});
+
+describe('visibleTasks', () => {
+  it('ukrywa archiwum, chyba że je poproszono', () => {
+    const input = [task(1), task(2, { done: true, archived: true })];
+    expect(visibleTasks(input, false).map((t) => t.id)).toEqual([1]);
+    expect(visibleTasks(input, true).map((t) => t.id)).toEqual([1, 2]);
   });
 });

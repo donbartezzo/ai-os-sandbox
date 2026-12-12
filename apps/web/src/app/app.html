@@ -25,9 +25,18 @@
   <p role="alert">{{ error }}</p>
   }
 
+  <label>
+    <input
+      type="checkbox"
+      [checked]="showArchived()"
+      (change)="setShowArchived($any($event.target).checked)"
+    />
+    Pokaż archiwum
+  </label>
+
   <ul>
     @for (task of tasks(); track task.id) {
-    <li [class.done]="task.done">
+    <li [class.done]="task.done" [class.archived]="task.archived">
       <label>
         <input type="checkbox" [checked]="task.done" (change)="toggle(task)" />
         {{ task.title }}
@@ -35,6 +44,12 @@
       <small>
         {{ labels[task.priority] }}, {{ task.dueDate ?? 'bez terminu' }}
       </small>
+      @if (canArchive(task)) {
+      <button type="button" (click)="archive(task)">Archiwizuj</button>
+      } @if (task.archived) {
+      <em>(w archiwum)</em>
+      <button type="button" (click)="unarchive(task)">Przywróć</button>
+      }
     </li>
     } @empty {
     <li>Brak zadań</li>

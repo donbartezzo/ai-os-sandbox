@@ -7,8 +7,10 @@ import { Observable } from 'rxjs';
 export class TasksApi {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<Task[]> {
-    return this.http.get<Task[]>('/api/tasks');
+  list(includeArchived = false): Observable<Task[]> {
+    return this.http.get<Task[]>('/api/tasks', {
+      params: includeArchived ? { archived: 'true' } : {},
+    });
   }
 
   create(task: NewTask): Observable<Task> {
@@ -17,5 +19,13 @@ export class TasksApi {
 
   toggle(id: number): Observable<Task> {
     return this.http.patch<Task>(`/api/tasks/${id}/toggle`, {});
+  }
+
+  archive(id: number): Observable<Task> {
+    return this.http.patch<Task>(`/api/tasks/${id}/archive`, {});
+  }
+
+  unarchive(id: number): Observable<Task> {
+    return this.http.patch<Task>(`/api/tasks/${id}/unarchive`, {});
   }
 }

@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  canArchive,
   NewTask,
   PRIORITIES,
   Priority,
@@ -30,6 +31,8 @@ export class App implements OnInit {
   protected readonly title = signal('');
   protected readonly priority = signal<Priority>('normal');
   protected readonly dueDate = signal('');
+  protected readonly showArchived = signal(false);
+  protected readonly canArchive = canArchive;
 
   ngOnInit(): void {
     this.reload();
@@ -51,6 +54,19 @@ export class App implements OnInit {
     this.run(this.api.toggle(task.id));
   }
 
+  protected archive(task: Task): void {
+    this.run(this.api.archive(task.id));
+  }
+
+  protected unarchive(task: Task): void {
+    this.run(this.api.unarchive(task.id));
+  }
+
+  protected setShowArchived(value: boolean): void {
+    this.showArchived.set(value);
+    this.reload();
+  }
+
   private run(action: Observable<Task>, done?: () => void): void {
     action.subscribe({
       next: () => {
@@ -62,7 +78,7 @@ export class App implements OnInit {
   }
 
   private reload(): void {
-    this.api.list().subscribe({
+    this.api.list(this.showArchived()).subscribe({
       next: (tasks) => this.tasks.set(tasks),
       error: () => this.errors.set(['Nie udało się pobrać zadań']),
     });

@@ -8,6 +8,8 @@ export interface Task {
   /** Data w formacie RRRR-MM-DD albo null, gdy zadanie nie ma terminu. */
   dueDate: string | null;
   done: boolean;
+  /** Zarchiwizowane zadania są domyślnie ukryte; można archiwizować tylko zakończone. */
+  archived: boolean;
 }
 
 export type NewTask = Pick<Task, 'title' | 'priority' | 'dueDate'>;
@@ -42,4 +44,17 @@ export function sortTasks(tasks: readonly Task[]): Task[] {
       (a.dueDate ?? '').localeCompare(b.dueDate ?? '') ||
       a.id - b.id,
   );
+}
+
+/** Archiwizować można tylko zakończone, jeszcze niezarchiwizowane zadanie. */
+export function canArchive(task: Pick<Task, 'done' | 'archived'>): boolean {
+  return task.done && !task.archived;
+}
+
+/** Bez archiwum, chyba że `includeArchived` jest prawdziwe. */
+export function visibleTasks(
+  tasks: readonly Task[],
+  includeArchived: boolean,
+): Task[] {
+  return tasks.filter((t) => includeArchived || !t.archived);
 }
